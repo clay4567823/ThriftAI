@@ -1,1 +1,112 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>ThriftAI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#191a20;border-bottom:1px solid #30313a}
+h1{margin:0;color:#a78bfa}
+header p{color:#aaa;margin-bottom:0}
+main{max-width:650px;margin:auto;padding:20px}
+nav{display:flex;gap:10px;margin-bottom:22px}
+button{background:#8b5cf6;color:white;border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer}
+nav button{flex:1}
+.card{background:#1b1c23;border:1px solid #33343e;padding:20px;border-radius:16px;margin-bottom:18px}
+h2{margin-top:0}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #444;background:#101114;color:white;margin:10px 0}
+.upload{display:block;padding:28px;text-align:center;border:2px dashed #666;border-radius:12px;cursor:pointer}
+img{max-width:100%;max-height:260px;display:block;margin:15px auto;border-radius:10px}
+.muted{color:#aaa;font-size:14px}
+#result{line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ ThriftAI</h1>
+<p>Your AI-powered thrift price finder</p>
+</header>
+<main>
+<nav>
+<button onclick="show('scanner')">Scanner</button>
+<button onclick="show('saved')">Saved</button>
+<button onclick="show('chat')">AI Chat</button>
+</nav>
+
+<section id="scanner">
+<div class="card">
+<h2>📸 Item Scanner</h2>
+<p class="muted">Take a picture of a thrift-store find.</p>
+<label class="upload">
+📷 Choose or take a photo
+<input id="photo" type="file" accept="image/*" capture="environment" hidden>
+</label>
+<img id="preview" hidden>
+<input id="item" placeholder="What is this item? (optional)">
+<button onclick="scan()">Analyze item</button>
+<div id="result"></div>
+</div>
+</section>
+
+<section id="saved" hidden>
+<div class="card">
+<h2>Saved Items</h2>
+<div id="history">No saved items yet.</div>
+</div>
+</section>
+
+<section id="chat" hidden>
+<div class="card">
+<h2>💬 ThriftAI Assistant</h2>
+<p class="muted">Ask questions about vintage items and reselling.</p>
+<input id="question" placeholder="Ask ThriftAI something...">
+<button onclick="chat()">Send</button>
+<div id="answer"></div>
+</div>
+</section>
+</main>
+<script>
+let photoData="";
+document.getElementById("photo").onchange=e=>{
+const f=e.target.files[0];
+if(!f)return;
+const reader=new FileReader();
+reader.onload=()=>{
+photoData=reader.result;
+const img=document.getElementById("preview");
+img.src=photoData;
+img.hidden=false;
+};
+reader.readAsDataURL(f);
+};
+function show(page){
+["scanner","saved","chat"].forEach(x=>
+document.getElementById(x).hidden=x!==page);
+if(page==="saved")loadSaved();
+}
+function scan(){
+if(!photoData){
+document.getElementById("result").textContent="Please choose a photo first.";
+return;
+}
+const name=document.getElementById("item").value||"Unidentified item";
+document.getElementById("result").textContent=
+"Photo ready! AI identification and live marketplace price research will be connected in the next step.";
+}
+function loadSaved(){
+const items=JSON.parse(localStorage.getItem("thriftItems")||"[]");
+document.getElementById("history").innerHTML=items.length?
+items.map(x=>"<p>"+x+"</p>").join(""):"No saved items yet.";
+}
+function chat(){
+document.getElementById("answer").textContent=
+"AI chat will be connected in the next development step.";
+}
+</script>
+</body>
+</html>
+
